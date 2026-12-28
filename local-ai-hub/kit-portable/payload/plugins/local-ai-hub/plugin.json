@@ -1,0 +1,13 @@
+{
+  "name": "local-ai-hub",
+  "displayName": "Local AI Hub (0-LLM + Free Cloud + Ollama GPU)",
+  "version": "1.4.0",
+  "description": "Hybrid 3-tier AI architecture for Antigravity: 0-LLM AST/FTS5 tools, 7-provider multi-key Free-Tier Cloud cascade (0 VRAM/0 W), and local Ollama GPU (GPU Local strict VRAM scheduler + NVMe C:/SSD E: failover + live SSE/TUI monitor).",
+  "logo": "assets/logo.svg",
+  "author": "Local AI Hub Architect",
+  "suggestedPrompts": [
+    "Vérifie l'état de mes modèles locaux Ollama et de la VRAM",
+    "Utilise local-ai-hub pour explorer ce dépôt et résumer son architecture sans brûler de tokens cloud",
+    "Lance un swarm local sur mes fichiers pour auditer les bugs et générer un rapport condensé"
+  ]
+}

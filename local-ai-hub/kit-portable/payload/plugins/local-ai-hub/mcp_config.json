@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "local-ai-hub-router": {
+      "command": "{{PYTHON_EXE}}",
+      "args": [
+        "-u",
+        "%USERPROFILE%\\.gemini\\config\\plugins\\local-ai-hub\\scripts\\mcp_local_router.py"
+      ],
+      "cwd": "%USERPROFILE%\\.gemini\\config\\plugins\\local-ai-hub",
+      "env": {
+        "PYTHONUTF8": "1",
+        "LOCALAPPDATA": "%USERPROFILE%\\AppData\\Local",
+        "OLLAMA_HOST": "http://127.0.0.1:11434",
+        "LOCAL_AI_HUB_CONFIG": "%USERPROFILE%\\.gemini\\config\\plugins\\local-ai-hub\\config\\models.json"
+      }
+    }
+  }
+}
