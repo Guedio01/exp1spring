@@ -87,3 +87,4 @@ Cette VM cloud n'a pas de GPU. Ollama s'installe, mais le téléchargement des m
 - `sg` Linux n'est plus confondu avec `ast-grep`
 - Chemins Windows `.aws` / `.ssh` bloqués aussi sous Linux
 - Scripts `*.sh` en plus des `*.cmd`
+- Détection du stockage Ollama 0.40 (`manifests-v2/`, y compris les liens vers les blobs)

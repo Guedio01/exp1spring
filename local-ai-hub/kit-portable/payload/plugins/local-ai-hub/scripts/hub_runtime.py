@@ -304,19 +304,35 @@ class ModelsStorageResolver:
         }
 
     @staticmethod
-    def count_manifests(models_dir: Path) -> int:
-        man_root = models_dir / "manifests"
-        if not man_root.is_dir():
-            return 0
-        count = 0
+    def _manifest_roots(models_dir: Path) -> list[Path]:
+        """Ollama <=0.3x writes manifests/; 0.40+ writes manifests-v2/ (often as blob symlinks)."""
+        roots: list[Path] = []
+        for name in ("manifests", "manifests-v2"):
+            root = models_dir / name
+            if root.is_dir():
+                roots.append(root)
+        return roots
+
+    @staticmethod
+    def _iter_manifest_files(models_dir: Path, limit: int) -> list[Path]:
+        files_out: list[Path] = []
         try:
-            for _root, _dirs, files in os.walk(man_root):
-                count += len(files)
-                if count >= 200:
-                    break
+            for man_root in ModelsStorageResolver._manifest_roots(models_dir):
+                for root, _dirs, files in os.walk(man_root):
+                    for fn in files:
+                        path = Path(root) / fn
+                        # Count regular files and blob symlinks used by Ollama 0.40+.
+                        if path.is_file() or path.is_symlink():
+                            files_out.append(path)
+                            if len(files_out) >= limit:
+                                return files_out
         except OSError:
-            return 0
-        return count
+            return files_out
+        return files_out
+
+    @staticmethod
+    def count_manifests(models_dir: Path) -> int:
+        return len(ModelsStorageResolver._iter_manifest_files(models_dir, 200))
 
     @staticmethod
     def dir_size_gb(models_dir: Path) -> float:
@@ -337,21 +353,10 @@ class ModelsStorageResolver:
     @staticmethod
     def _verify_manifests_and_blobs(models_dir: Path) -> bool:
         """Verify manifests exist AND blobs directory contains the referenced non-empty digests."""
-        man_root = models_dir / "manifests"
         blobs_dir = models_dir / "blobs"
-        if not man_root.is_dir() or not blobs_dir.is_dir():
+        if not blobs_dir.is_dir() or not ModelsStorageResolver._manifest_roots(models_dir):
             return False
-        manifest_files: list[Path] = []
-        try:
-            for root, _dirs, files in os.walk(man_root):
-                for fn in files:
-                    manifest_files.append(Path(root) / fn)
-                    if len(manifest_files) >= 50:
-                        break
-                if len(manifest_files) >= 50:
-                    break
-        except OSError:
-            return False
+        manifest_files = ModelsStorageResolver._iter_manifest_files(models_dir, 50)
         if not manifest_files:
             return False
         # Verify at least one non-empty blob exists and every referenced digest in parsed manifests exists on disk

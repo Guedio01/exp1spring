@@ -214,6 +214,45 @@ class TestV14Features(unittest.TestCase):
         self.assertEqual(r3["active_tier"], "unavailable")
         self.assertIn("NON DÉTECTÉ", r3["alert"])
 
+    def test_storage_resolver_accepts_ollama_040_manifests_v2(self) -> None:
+        root = self.tmp / "ollama040"
+        blobs = root / "blobs"
+        blobs.mkdir(parents=True)
+        (root / "manifests").mkdir()  # empty legacy dir left by Ollama 0.40
+        manifest_blob = blobs / "sha256-deadbeef"
+        manifest_blob.write_text(
+            json.dumps(
+                {
+                    "config": {"digest": "sha256:cafebabe"},
+                    "layers": [{"digest": "sha256:weights"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (blobs / "sha256-cafebabe").write_bytes(b"cfg")
+        (blobs / "sha256-weights").write_bytes(b"weights")
+        tag_dir = root / "manifests-v2" / "ollama.com" / "library" / "qwen3"
+        tag_dir.mkdir(parents=True)
+        tag_path = tag_dir / "4b"
+        try:
+            tag_path.symlink_to(manifest_blob)
+        except OSError:
+            tag_path.write_text(manifest_blob.read_text(encoding="utf-8"), encoding="utf-8")
+
+        resolver = hr.ModelsStorageResolver(
+            lambda: {
+                "storage": {
+                    "primary_dir": str(root),
+                    "fallback_dir": str(root),
+                    "verify_manifests": True,
+                }
+            }
+        )
+        result = resolver.resolve()
+        self.assertTrue(result["ok"], result)
+        self.assertGreaterEqual(result["primary"]["manifests"], 1)
+        self.assertEqual(result["active_dir"], str(root))
+
     def test_parallel_free_cloud_swarm_and_activity_tracker(self) -> None:
         env = {
             "GROQ_API_KEY": "gsk_par_1_11111111111111111111",
