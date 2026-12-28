@@ -1,0 +1,27 @@
+{
+  "context-budget-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "\"{{PYTHON_EXE}}\" scripts/token_hooks.py pre-invocation",
+        "timeout": 5
+      }
+    ]
+  },
+  "token-safe-shell-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"{{PYTHON_EXE}}\" scripts/token_hooks.py pre-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
